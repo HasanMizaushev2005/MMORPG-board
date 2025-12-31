@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <form method="get" class="row g-2">
+            <div class="col-auto">
+                <select name="category" class="form-select" onchange="this.form.submit()">
+                    <option value="">Все категории</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" 
+                            {% if selected_category == category.id|stringformat:"i" %}selected{% endif %}>
+                            {{ category.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-auto">
+                <input type="text" name="search" class="form-control" placeholder="Поиск..." value="{{ search_query }}">
+            </div>
+            <div class="col-auto">`
+                <button type="submit" class="btn btn-primary">Найти</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% for ad in page_obj %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">{{ ad.title }}</h5>
+            <h6 class="card-subtitle mb-2 text-muted">
+                {{ ad.category.name }} | {{ ad.author.email }} | {{ ad.created_at|date:"d.m.Y H:i" }}
+            </h6>
+            <p class="card-text">{{ ad.content|truncatechars:200 }}</p>
+            <a href="{% url 'advertisement_detail' ad.pk %}" class="btn btn-sm btn-primary">Читать далее</a>
+            {% if user == ad.author %}
+                <a href="{% url 'edit_advertisement' ad.pk %}" class="btn btn-sm btn-secondary">Редактировать</a>
+            {% endif %}
+        </div>
+    </div>
+{% empty %}
+    <div class="alert alert-info">Объявления не найдены</div>
+{% endfor %}
+
+{% if page_obj.has_other_pages %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">Назад</a>
+                </li>
+            {% endif %}
+            
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">Вперед</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">Отклики на мои объявления</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-5">
+                <select name="advertisement" class="form-select" onchange="this.form.submit()">
+                    <option value="">Все объявления</option>
+                    {% for ad in user_advertisements %}
+                        <option value="{{ ad.id }}" 
+                            {% if selected_advertisement == ad.id|stringformat:"i" %}selected{% endif %}>
+                            {{ ad.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-5">
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="">Все статусы</option>
+                    <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Ожидают</option>
+                    <option value="accepted" {% if selected_status == 'accepted' %}selected{% endif %}>Принятые</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'my_responses' %}" class="btn btn-secondary w-100">Сбросить</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if page_obj %}
+    <div class="list-group">
+        {% for response in page_obj %}
+            <div class="list-group-item list-group-item-action">
+                <div class="d-flex w-100 justify-content-between">
+                    <div>
+                        <h5 class="mb-1">{{ response.advertisement.title }}</h5>
+                        <p class="mb-1">{{ response.text|truncatechars:150 }}</p>
+                        <small>От: {{ response.author.email }}</small>
+                    </div>
+                    <div class="text-end">
+                        <small class="text-muted">{{ response.created_at|date:"d.m.Y H:i" }}</small>
+                        <div class="mt-2">
+                            {% if not response.is_accepted %}
+                                <a href="{% url 'accept_response' response.pk %}" class="btn btn-success btn-sm">Принять</a>
+                            {% else %}
+                                <span class="badge bg-success">Принят</span>
+                            {% endif %}
+                            <a href="{% url 'delete_response' response.pk %}" class="btn btn-danger btn-sm" 
+                               onclick="return confirm('Удалить этот отклик?')">Удалить</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <h4>Откликов пока нет</h4>
+        <p>На ваши объявления ещё никто не оставлял откликов.</p>
+        <a href="{% url 'create_advertisement' %}" class="btn btn-primary">Создать объявление</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4>{{ advertisement.title }}</h4>
+                <div class="text-muted">
+                    <small>Автор: {{ advertisement.author.email }}</small>
+                    <small class="ms-3">Создано: {{ advertisement.created_at|date:"d.m.Y H:i" }}</small>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    {{ advertisement.content|linebreaks }}
+                </div>
+                
+                {% if user == advertisement.author %}
+                    <div class="mt-3">
+                        <a href="{% url 'edit_advertisement' advertisement.pk %}" class="btn btn-warning">Редактировать</a>
+                        <a href="{% url 'my_responses' %}" class="btn btn-info">Просмотреть отклики</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5>Отклики ({{ responses.count }})</h5>
+            </div>
+            <div class="card-body">
+                {% if responses %}
+                    {% for response in responses %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ response.author.email }}</strong>
+                                <small class="text-muted">{{ response.created_at|date:"d.m.Y H:i" }}</small>
+                            </div>
+                            <p class="mt-2">{{ response.text|linebreaks }}</p>
+                            {% if response.is_accepted %}
+                                <span class="badge bg-success">Принят</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Откликов пока нет</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        {% if response_form %}
+            <div class="card">
+                <div class="card-header">
+                    <h5>Оставить отклик</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'create_response' advertisement.pk %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            {{ response_form.text }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Отправить отклик</button>
+                    </form>
+                </div>
+            </div>
+        {% elif user.is_authenticated and user == advertisement.author %}
+            <div class="card">
+                <div class="card-body">
+                    <p class="text-muted">Вы автор этого объявления.</p>
+                    <a href="{% url 'my_responses' %}" class="btn btn-info w-100">Управление откликами</a>
+                </div>
+            </div>
+        {% elif user.is_authenticated %}
+            <div class="card">
+                <div class="card-body">
+                    <p class="text-muted">Вы уже оставляли отклик на это объявление.</p>
+                </div>
+            </div>
+        {% else %}
+            <div class="card">
+                <div class="card-body">
+                    <p>Чтобы оставить отклик, необходимо:</p>
+                    <ol>
+                        <li><a href="{% url 'account_login' %}">Войти</a></li>
+                        <li>Или <a href="{% url 'account_signup' %}">зарегистрироваться</a></li>
+                    </ol>
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <a href="{% url 'home' %}" class="btn btn-secondary w-100">← Назад</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

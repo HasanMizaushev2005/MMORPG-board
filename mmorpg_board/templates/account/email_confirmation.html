@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4>Подтверждение Email</h4>
+            </div>
+            <div class="card-body text-center">
+                {% if confirmation %}
+                    <p>Подтвердите ваш email: <strong>{{ confirmation.email_address.email }}</strong></p>
+                    <form method="post" action="{% url 'account_confirm_email' confirmation.key %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary">Подтвердить</button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <p>Ссылка недействительна.</p>
+                        <a href="{% url 'account_email' %}" class="btn btn-primary">Запросить новую ссылку</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
